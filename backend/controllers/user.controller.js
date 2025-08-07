@@ -11,7 +11,7 @@ const registerUser = async (req,res,next)=>{
     const { fullname,email,password} = req.body;
     const existingUser = await userModel.findOne({email:email});
     if(existingUser){
-        return res.status(201).json({existingUser})
+        return res.status(400).json({ message: 'User already exists' });
     }
     const hashedPassword = await userModel.hashPassword(password);
 
