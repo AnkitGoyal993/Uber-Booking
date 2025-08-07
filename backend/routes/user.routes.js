@@ -1,6 +1,7 @@
 import express from 'express'
 import {body} from 'express-validator'
-import { registerUser,loginUser } from '../controllers/user.controller.js';
+import { registerUser,loginUser,getUserProfile,logoutUser } from '../controllers/user.controller.js';
+import authUser from '../middlewares/auth.middleware.js';
 const userRouter = express.Router();
 
 
@@ -17,4 +18,7 @@ userRouter.post('/login',[
     body('password').isLength({min:6}).withMessage('password must be length of 6')],
     loginUser
 )
+
+userRouter.get('/profile',authUser,getUserProfile);
+userRouter.get('/logout',authUser,logoutUser);
 export default userRouter;

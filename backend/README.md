@@ -144,82 +144,78 @@ The request body must be a JSON object with the following structure:
   }
   ```
 
+## User Profile Endpoint Documentation
+
+### Endpoint
+
+`GET /user/profile`
+
+### Description
+
+Returns the authenticated user's profile information. Requires authentication via JWT token (sent as a cookie or Authorization header).
+
+### Request Headers
+- `Authorization: Bearer <jwt_token>` (if not using cookies)
+
+### Responses
+
+#### 200 OK
+- **Description:** Returns the user's profile data.
+- **Body:**
+  ```json
+  {
+    "_id": "<user_id>",
+    "fullname": { "firstname": "John", "lastname": "Doe" },
+    "email": "john.doe@example.com"
+  }
+  ```
+
+#### 401 Unauthorized
+- **Description:** User is not authenticated or token is invalid/expired.
+- **Body:**
+  ```json
+  {
+    "message": "Authentication required"
+  }
+  ```
+
+## User Logout Endpoint Documentation
+
+### Endpoint
+
+`GET /user/logout`
+
+### Description
+
+Logs out the authenticated user by clearing the authentication cookie and blacklisting the JWT token. Requires authentication.
+
+### Request Headers
+- `Authorization: Bearer <jwt_token>` (if not using cookies)
+
+### Responses
+
+#### 200 OK
+- **Description:** Logout successful.
+- **Body:**
+  ```json
+  {
+    "message": "Logout successful"
+  }
+  ```
+
+#### 401 Unauthorized
+- **Description:** User is not authenticated or token is invalid/expired.
+- **Body:**
+  ```json
+  {
+    "message": "Authentication required"
+  }
+  ```
+
 ## Notes
 - All fields marked as required must be present in the request body for registration.
 - The password is securely hashed before storage during registration.
 - A JWT token is returned upon successful registration or login.
 - Returns 401 if credentials are invalid during login.
-
-## Example Responses
-
-### Successful Registration
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "_id": "64c8e2f1a2b3c4d5e6f7g8h9",
-    "fullname": {
-      "firstname": "John",
-      "lastname": "Doe"
-    },
-    "email": "john.doe@example.com"
-  }
-}
-```
-
-### User Already Exists
-```json
-{
-  "existingUser": {
-    "_id": "64c8e2f1a2b3c4d5e6f7g8h9",
-    "fullname": {
-      "firstname": "John",
-      "lastname": "Doe"
-    },
-    "email": "john.doe@example.com"
-  }
-}
-```
-
-### Validation Error (Registration)
-```json
-{
-  "errors": [
-    { "msg": "Invalid Email", "param": "email" },
-    { "msg": "Fist name should be minimum 3 letters", "param": "fullname.firstname" },
-    { "msg": "password must be length of 6", "param": "password" }
-  ]
-}
-```
-
-### Successful Login
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "_id": "64c8e2f1a2b3c4d5e6f7g8h9",
-    "fullname": {
-      "firstname": "John",
-      "lastname": "Doe"
-    },
-    "email": "john.doe@example.com"
-  }
-}
-```
-
-### Login Validation Error
-```json
-{
-  "errors": [
-    { "msg": "Invalid Email", "param": "email" },
-    { "msg": "password must be length of 6", "param": "password" }
-  ]
-}
-```
-
-### Unauthorized Error
-```json
-{
-  "message": "Invalid email or password"
-}
-```
+- Requires a valid JWT token (cookie or Authorization header) for profile and logout endpoints.
+- The token is blacklisted after logout to prevent reuse.
